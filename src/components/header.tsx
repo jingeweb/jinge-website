@@ -40,7 +40,7 @@ export function Header() {
       <div className="header-inner m-auto flex h-19 max-w-360 items-center gap-3 px-10.5 py-0 max-[1150px]:px-7.5 max-[760px]:h-15.75 max-[760px]:gap-2 max-[760px]:px-5 max-[370px]:px-3.75">
         <Logo />
         <span className="version ml-1 rounded border border-solid border-line px-1.5 py-0.25 font-mono text-[10px] text-muted max-[760px]:ml-0.75 max-[760px]:text-[9px] max-[450px]:hidden">
-          v4.2
+          v4.3
         </span>
         <nav
           className="desktop-nav ml-10.75 flex gap-6.75 self-stretch max-[1150px]:ml-6.25 max-[1150px]:gap-5 max-[950px]:ml-3.75 max-[950px]:gap-4.25 max-[760px]:hidden [&_a]:relative [&_a]:flex [&_a]:items-center [&_a]:text-[12px] [&_a]:font-[550] [&_a.active]:text-brand [&_a.active::after]:absolute [&_a.active::after]:right-0 [&_a.active::after]:bottom-[-1px] [&_a.active::after]:left-0 [&_a.active::after]:h-0.5 [&_a.active::after]:bg-[#8cad53] [&_a.active::after]:content-[''] [&_a:hover]:text-[#6c9343]"

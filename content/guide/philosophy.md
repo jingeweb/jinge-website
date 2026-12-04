@@ -44,11 +44,11 @@ function App() {
 
 ## 轻是可以量化的
 
-| 项目                 | 体积                   |
-| -------------------- | ---------------------- |
-| 框架库产物（压缩后） | 约 31 KB               |
-| Hello World 构建产物 | 约 3 KB（gzip 1.4 KB） |
-| HMR 运行时代码       | 约 100 行              |
+| 项目                   | 体积                    |
+| ---------------------- | ----------------------- |
+| 框架库产物（压缩后）   | 约 31 KB                |
+| Hello World 的 JS 产物 | 3.26 kB（gzip 1.51 kB） |
+| HMR 运行时代码         | 约 100 行               |
 
 体积不是省在功能上：内置国际化、泛型组件、插槽与上下文都在核心里，`jinge-router` 单独提供路由能力。
 
@@ -72,5 +72,6 @@ function App() {
 | 2024.07 | 编译器用 Rust 重写，模板从 HTML 改为标准 TSX                                                                                                      | [`51fda81`](https://github.com/jingeweb/jinge-rust-compiler/commit/51fda8173ff7ff0a2779e5e67a295e905c66c02d) |
 | 2025.02 | [jinge-antd](https://jinge-antd.embjs.com) 组件库开始实施，进行中                                                                                 | —                                                                                                            |
 | 2026.11 | 在 AI 加持下完成 [jinge-antd](https://jinge-antd.embjs.com) 组件库并发布文档站，发布框架官网与文档（[jinge.embjs.com](https://jinge.embjs.com)）  | —                                                                                                            |
+| 2026.12 | AI 参与局部架构重构。[新 benchmark](https://github.com/jingeweb/jinge-benchmark) 显示列表更新达到生产级性能，万行中更新千行耗时中位数为 5.4 ms。  | [`9e47374`](https://github.com/jingeweb/jinge/commit/9e47374a377a3a492b5e228cb4d318e1dba74a90)               |
 
 两次语言级重写（框架一次、编译器一次），一次模板范式迁移（HTML → TSX），这条线从 2019 年一直走到现在。
