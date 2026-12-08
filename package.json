@@ -9,26 +9,32 @@
   "license": "AGPL-3.0",
   "author": "YuhangGe<abeyuhang@gmail.com>",
   "type": "module",
+  "imports": {
+    "#prerender-entry": {
+      "types": "./src/entry-server.ts",
+      "default": "./site/server/entry-server.js"
+    }
+  },
   "scripts": {
-    "build": "node scripts/intl.mjs && node scripts/content.mjs && vite build && vite build --ssr && node scripts/prerender.mjs && node scripts/verify-build.mjs",
+    "build": "bun run scripts/intl.ts && bun run scripts/content.ts && vite build && vite build --ssr && bun run scripts/prerender.ts && bun run scripts/verify-build.ts",
     "check": "pnpm lint && pnpm build",
-    "content": "node scripts/intl.mjs && node scripts/content.mjs",
-    "dev": "node scripts/intl.mjs && node scripts/content.mjs && vite --host 127.0.0.1",
+    "content": "bun run scripts/intl.ts && bun run scripts/content.ts",
+    "dev": "bun run content && bun --bun vite --host 127.0.0.1",
     "format": "oxfmt",
-    "intl": "node scripts/intl.mjs",
+    "intl": "bun run scripts/intl.ts",
     "lint": "pnpm typecheck && oxlint --type-aware && oxfmt --check",
     "lint-fix": "oxlint --type-aware --fix && oxfmt",
     "lint-staged": "lint-staged",
     "prepare": "husky",
     "preview": "vite preview --host 127.0.0.1",
-    "serve": "node scripts/serve.mjs",
-    "test:ssr": "node scripts/test-ssr.mjs",
-    "typecheck": "node scripts/intl.mjs && node scripts/content.mjs && tsc --noEmit"
+    "serve": "bun run scripts/serve.ts",
+    "test:ssr": "bun run scripts/test-ssr.ts",
+    "typecheck": "bun run scripts/intl.ts && bun run scripts/content.ts && tsc --noEmit"
   },
   "dependencies": {
     "echarts": "^6.1.0",
-    "jinge": "4.3.0",
-    "jinge-router": "4.3.0",
+    "jinge": "^4.4.0",
+    "jinge-router": "^4.4.0",
     "todomvc-app-css": "^2.4.3",
     "todomvc-common": "^1.0.5"
   },
@@ -36,21 +42,24 @@
     "@iconify-json/material-symbols": "^1.2.102",
     "@iconify/tailwind4": "^1.2.3",
     "@tailwindcss/vite": "^4.3.5",
+    "@types/bun": "1.4.5",
+    "@types/jsdom": "30.0.0",
     "@types/node": "^26.6.11",
     "@typescript/typescript6": "^6.0.2",
+    "bun": "1.4.5",
     "husky": "^9.1.7",
     "jinge-compiler": "4.3.1",
     "jsdom": "31.0.1",
-    "lint-staged": "^17.6.3",
-    "marked": "18.4.0",
-    "oxfmt": "^0.81.0",
-    "oxlint": "^1.96.0",
+    "lint-staged": "^17.7.0",
+    "marked": "18.4.1",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
     "oxlint-tsgolint": "^7.0.2009",
     "playwright-core": "1.65.2",
-    "shiki": "4.6.0",
+    "shiki": "4.6.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
-    "vite": "^8.4.1"
+    "vite": "^8.4.2"
   },
   "lint-staged": {
     "*.{ts,tsx,mjs}": [

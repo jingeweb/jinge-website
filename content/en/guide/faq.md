@@ -14,7 +14,7 @@ TSX is syntax, not a shared runtime. React components depend on React’s render
 
 ## Does Jinge support server-side rendering?
 
-The published Jinge 4.3 runtime targets the browser DOM. On the website’s experimental `experiment/ssr` branch, Node renders each route during the build and the browser hydrates the existing DOM. The documentation remains readable with JavaScript disabled.
+Jinge 4.4 supports experimental SSR and hydration. This website uses it to generate HTML for each public page at build time, so you can read the content with JavaScript disabled. See [Experimental SSR and static site generation](/guide/ssr/) for its intended use and a working example.
 
 ## Why does reloading a route return 404?
 

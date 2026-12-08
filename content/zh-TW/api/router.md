@@ -16,6 +16,8 @@ const router = createRouter({
 
 `routes` 必填；`mode` 預設 `html5`，可設為 `hash`；`baseHref` 預設 `/`。詳見[路由指南](/router/overview/)。
 
+`renderInitialView` 為選用項目，預設關閉。啟用後，`RouterView` 在首次渲染時會同步輸出目前匹配的元件。使用實驗性 SSR 時，伺服器端與注水端都應啟用這個選項，並預先載入目前路由的非同步元件。
+
 ## Router / RouterView
 
 ```tsx

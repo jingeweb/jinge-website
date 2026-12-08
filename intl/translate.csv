@@ -12,6 +12,13 @@ TnBzeC,src/components/header.tsx,移动端导航,移动端导航,移動端導航
 wDqNy1,src/components/header.tsx,示例,示例,範例,Examples
 wkQdAF,src/components/header.tsx,主导航,主导航,主導航,Main navigation
 WpBk1h,src/components/language-menu.tsx,语言,语言,語言,Language
++t7wrQ,src/components/site-search.tsx,正在加载…,正在加载…,載入中…,Loading…
+P/UzYA,src/components/site-search.tsx,未找到匹配结果,未找到匹配结果,找不到相符的結果,No results found
+QmyoQa,src/components/site-search.tsx,搜索数据加载失败，请重新打开搜索。,搜索数据加载失败，请重新打开搜索。,無法載入搜尋資料，請重新開啟搜尋。,Could not load search data. Reopen search to try again.
+XCHnb4,src/components/site-search.tsx,搜索文档和示例…,搜索文档和示例…,搜尋文件和範例…,Search docs and examples…
+ebDBaf,src/components/site-search.tsx,站内搜索,站内搜索,站內搜尋,Site search
+xUjLTE,src/components/site-search.tsx,搜索,搜索,搜尋,Search
+zJFxZv,src/components/site-search.tsx,关闭搜索,关闭搜索,關閉搜尋,Close search
 0oRJzo,src/main.tsx,无法访问剪贴板，请选中文本复制,无法访问剪贴板，请选中文本复制,無法訪問剪貼簿，請選中文本複製,Clipboard unavailable. Select the text to copy it.
 INz9EJ,src/main.tsx,跳到主要内容,跳到主要内容,跳到主要內容,Skip to main content
 qjuNEE,src/main.tsx,已复制到剪贴板,已复制到剪贴板,已複製到剪貼簿,Copied to clipboard
@@ -28,8 +35,8 @@ NLS2l4,src/pages/document.tsx,文档,文档,文件,Documentation
 SUoQGk,src/pages/document.tsx,文档导航,文档导航,文件導航,Documentation navigation
 VWc2ze,src/pages/document.tsx,可能是链接发生了变化，也可能是一个小小的拼写错误。,可能是链接发生了变化，也可能是一个小小的拼写错误。,可能是連結發生了變化，也可能是一個小小的拼寫錯誤。,"The link may have changed, or there may be a small typo."
 bpKK5s,src/pages/document.tsx,页面未找到,页面未找到,頁面未找到,Page not found
-d3TQcn,src/pages/document.tsx,基于 Jinge 4.2,基于 Jinge 4.2,基於 Jinge 4.2,Based on Jinge 4.2
 e+VcOA,src/pages/document.tsx,返回首页,返回首页,返回首頁,Back home
+he0K/S,src/pages/document.tsx,基于 Jinge {version},基于 Jinge {version},基於 Jinge {version},Based on Jinge {version}
 jYslF4,src/pages/document.tsx,打开交互示例,打开交互示例,開啟互動示例,Open interactive examples
 lcv5Y7,src/pages/document.tsx,此文档不存在。请从目录选择一篇文档。,此文档不存在。请从目录选择一篇文档。,此文件不存在。請從目錄選擇一篇文件,This document does not exist. Pick one from the table of contents.
 lpx5pE,src/pages/document.tsx,开发指南,开发指南,開發指南,Developer guide

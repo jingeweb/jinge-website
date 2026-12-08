@@ -73,5 +73,6 @@ function App() {
 | 2025.02 | [jinge-antd](https://jinge-antd.embjs.com) 元件庫開始實施，進行中                                                                                 | —                                                                                                            |
 | 2026.11 | 在 AI 加持下完成 [jinge-antd](https://jinge-antd.embjs.com) 元件庫並發布文件站，發布框架官網與文件（[jinge.embjs.com](https://jinge.embjs.com)）  | —                                                                                                            |
 | 2026.12 | AI 參與局部架構重構。[新 benchmark](https://github.com/jingeweb/jinge-benchmark) 顯示列表更新達到生產級效能，萬列中更新千列耗時中位數為 5.4 ms。  | [`9e47374`](https://github.com/jingeweb/jinge/commit/9e47374a377a3a492b5e228cb4d318e1dba74a90)               |
+| 2026.12 | v4.4 新增實驗性伺服器端渲染（SSR）與注水，可在建置時產生靜態網站。                                                                                | [`6d03c08`](https://github.com/jingeweb/jinge/commit/6d03c08c12f0531c3b0402d42fd5d68a8f33fe41)               |
 
 兩次語言級重寫（框架一次、編譯器一次），一次模板範式遷移（HTML → TSX），這條線從 2019 年一直走到現在。

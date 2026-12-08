@@ -30,10 +30,10 @@ Vite’s `base` controls asset paths. The router’s `baseHref` controls route p
 
 ## How this website is deployed
 
-This website generates HTML entries for documentation and example pages and uses jinge-router for navigation. Known paths have real files, and unknown paths show a 404 page. `public/CNAME` declares `jinge.embjs.com`.
+This website uses [static site generation (SSG)](/guide/ssr/) to output individual HTML files for documentation and example pages, and jinge-router for navigation. Known paths have real files, and unknown paths return a 404 page that redirects the browser to the homepage. `public/CNAME` declares `jinge.embjs.com`.
 
 The repository includes a GitHub Actions workflow. Choose GitHub Actions as the Pages source, point the `jinge` DNS CNAME to the owner’s `<owner>.github.io`, configure the custom domain in Pages, and enable HTTPS after verification.
 
 ## Compatibility and verification
 
-Before release, test direct document links, reloads, browser history, asset loading, and narrow viewports. Use compatible runtime and compiler versions. This website currently uses the Jinge 4.2 series.
+Before release, test direct document links, reloads, browser history, asset loading, and narrow viewports. Use compatible runtime and compiler versions. This website currently uses the Jinge 4.4 series.

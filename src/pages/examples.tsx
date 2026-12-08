@@ -148,6 +148,10 @@ function ExamplesPage() {
   );
 }
 
+function entryHtml(files: SourceFile[], name: string) {
+  return files.find((file) => file.name === name)?.html ?? '';
+}
+
 function ExampleDetail() {
   const params = useParams<{ slug: string }>();
   const state = vm({
@@ -191,7 +195,7 @@ function ExampleDetail() {
       const files = prepared?.key === key ? prepared.files : await loader();
       if (ticket !== generation) return;
       state.files = files;
-      select(files[0]?.name ?? '');
+      select(demo.id === 'ssr' ? 'src/Counter.tsx' : (files[0]?.name ?? ''));
     } catch {
       if (ticket === generation) state.error = t('源码加载失败，请刷新页面重试。');
     } finally {
@@ -338,6 +342,19 @@ function ExampleDetail() {
               </section>
             </div>
           </div>
+          {state.demo.id === 'ssr' && (
+            <div className="mt-5 grid grid-cols-2 gap-4 max-[950px]:grid-cols-1">
+              {['src/server.ts', 'src/client.ts'].map((name) => (
+                <section key={name} className="min-w-0">
+                  <h2 className="mb-2 font-mono text-sm">{name}</h2>
+                  <Html
+                    html={entryHtml(state.files, name)}
+                    className="overflow-auto rounded-lg border border-line bg-code [&_pre]:m-0 [&_pre]:p-4 [&_pre]:text-xs"
+                  />
+                </section>
+              ))}
+            </div>
+          )}
           <div className="example-notes mt-5 flex justify-between gap-6.25 text-[10px] text-muted max-[700px]:flex-col max-[700px]:gap-2.5 max-[700px]:text-[10px] [&_a]:whitespace-nowrap [&_a]:text-brand [&_p]:m-0">
             <p>{t('预览使用真实 Jinge 组件，在独立页面中运行。源码与构建使用同一份文件。')}</p>
             <a

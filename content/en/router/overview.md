@@ -53,6 +53,8 @@ Use `RouterHref` with `activeClass` to highlight a section and `exactActiveClass
 
 History mode uses normal URL paths but requires real static entries or server fallback. Hash mode does not require server-side handling of subroutes. See [Deployment](/guide/deployment/).
 
+When prerendering a page with a `RouterView`, set `renderInitialView: true` in `createRouter` on both sides. See the [experimental SSR guide](/guide/ssr/).
+
 ## Try it
 
 The [router example](/examples/router-navigation/) demonstrates users, query strings, nested layouts, and history. Its address bar affects only the isolated preview, making route changes easy to inspect.

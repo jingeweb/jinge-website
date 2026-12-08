@@ -4,14 +4,14 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 
 import { locales } from '../src/locale.ts';
-import { parseCsv, writeCsv } from './csv.mjs';
+import { parseCsv, writeCsv } from './csv.ts';
 
 // Standard jinge i18n pipeline: extract keys from source, then compile the committed CSV into
 // per-locale dictionaries. `intl/translate.csv` is the source of truth for translations.
 const root = path.resolve(import.meta.dirname, '..');
 process.chdir(root);
 const run = promisify(execFile);
-const bin = (name) =>
+const bin = (name: string) =>
   path.resolve('node_modules/.bin', `${name}${process.platform === 'win32' ? '.cmd' : ''}`);
 
 await run(bin('intl-extract'), ['--lang', locales.join(','), 'src'], { cwd: root });
@@ -31,7 +31,7 @@ for (const row of rows.slice(1)) {
 }
 
 // New copy lands in the CSV with empty columns on purpose: fill every locale before building.
-const missing = [];
+const missing: string[] = [];
 for (const row of output.slice(1))
   locales.forEach((locale, index) => {
     if (!row[columns[index]]) missing.push(`${row[idIndex]} (${locale}): ${row[origIndex]}`);

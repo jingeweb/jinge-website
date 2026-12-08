@@ -359,5 +359,25 @@
       "en": "Advanced",
       "zh-TW": "進階"
     }
+  },
+  {
+    "id": "ssr",
+    "title": {
+      "zh-CN": "SSR 计数器（实验性）",
+      "zh-TW": "SSR 計數器（實驗性）",
+      "en": "SSR counter (experimental)"
+    },
+    "desc": {
+      "zh-CN": "构建时生成随机初值。浏览器从 HTML 读取同一个值，点击 +1 继续计数。",
+      "zh-TW": "建置時產生隨機初值。瀏覽器從 HTML 讀取同一個值，按下 +1 繼續計數。",
+      "en": "The build picks a random starting count. The browser reads it from the HTML. Click +1 to continue counting."
+    },
+    "category": {
+      "zh-CN": "进阶",
+      "zh-TW": "進階",
+      "en": "Advanced"
+    },
+    "source": "https://github.com/jingeweb/jinge-demos/tree/master/packages/ssr",
+    "order": 99
   }
 ]

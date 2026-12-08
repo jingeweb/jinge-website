@@ -12,6 +12,23 @@ Start a root component and return its host and exposed references. A container o
 bootstrap(Component, container, props?, context?);
 ```
 
+## renderToHTML
+
+```ts
+const html = renderToHTML(Counter, container, { initialCount });
+```
+
+**Experimental since 4.4.** Synchronously renders a component into an empty DOM element on the server, such as one created by jsdom. Pass initial props and component context as needed. The returned HTML string includes the container itself and a `data-jg-order` attribute used to locate nodes during hydration. Mount hooks are skipped.
+
+## hydrate
+
+```ts
+const root = document.getElementById('counter')!;
+const host = hydrate(Counter, root, { initialCount: Number(root.dataset.initialCount) });
+```
+
+**Experimental since 4.4.** In the browser, bind the same component to the container produced by `renderToHTML`. Supply the same initial props and any context needed to reproduce the first render. On success, the existing DOM acquires event handlers and reactive bindings, mount hooks run, and the function returns the component host. A missing node-order attribute or a node that cannot be claimed causes an exception. See [Experimental SSR and static site generation](/guide/ssr/).
+
 ## vm / vmRaw / vmIgnore
 
 `vm()` creates a reactive object or array. `vmRaw()` retrieves its original data. Direct writes to that raw data bypass Proxy notifications. `vmIgnore()` marks objects that do not need VM conversion.

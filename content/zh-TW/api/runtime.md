@@ -12,6 +12,23 @@ bootstrap(Component, container, props?, context?);
 
 啟動根元件，返回元件宿主及暴露的引用。傳入非 body 的容器時，該佔位節點會被元件輸出替換；不要假設它始終保留。通常只啟動一次。
 
+## renderToHTML
+
+```ts
+const html = renderToHTML(Counter, container, { initialCount });
+```
+
+**實驗性，自 4.4 起提供。** 在伺服器端將元件同步渲染至空的 DOM 元素（例如由 jsdom 建立的元素）。可以傳入初始 props 與元件上下文。傳回的 HTML 字串包含容器本身，以及供注水定位節點使用的 `data-jg-order`。這個階段會略過 `onMount`。
+
+## hydrate
+
+```ts
+const root = document.getElementById('counter')!;
+const host = hydrate(Counter, root, { initialCount: Number(root.dataset.initialCount) });
+```
+
+**實驗性，自 4.4 起提供。** 在瀏覽器中，將同一個元件綁定到 `renderToHTML` 輸出的容器。傳入與伺服器端一致的初始 props，以及初始畫面所需的上下文。呼叫成功後，既有 DOM 會獲得事件與響應式綁定，掛載鉤子隨即執行，函式會傳回元件宿主。缺少節點順序標記或無法匹配節點時會拋出例外。見[實驗性 SSR 與靜態網站生成](/guide/ssr/)。
+
 ## vm / vmRaw / vmIgnore
 
 ```ts

@@ -30,10 +30,10 @@ Vite 的 `base` 管理靜態資源路徑；路由的 `baseHref` 管理路由路�
 
 ## 官網如何部署
 
-本官網為文件和示例頁面生成獨立 HTML，站內導航使用 jinge-router。已知路徑重新整理時由 Pages 返回真實檔案；未知路徑顯示 404。`public/CNAME` 宣告域名 `jinge.embjs.com`。
+本官網透過[靜態網站生成（SSG）](/guide/ssr/)為文件與範例頁面輸出獨立 HTML，站內導覽使用 jinge-router。已知路徑重新整理時由 Pages 返回真實檔案；未知路徑由 Pages 傳回 404 頁面，隨後瀏覽器跳轉到首頁。`public/CNAME` 宣告域名 `jinge.embjs.com`。
 
 專案提供 GitHub Actions 工作流。倉庫 Settings → Pages 的來源選擇 GitHub Actions，然後在域名 DNS 中將 `jinge` 的 CNAME 指向所屬賬號的 `賬號.github.io`。Pages 中配置自定義域名並啟用 HTTPS。
 
 ## 相容與驗證
 
-上線前測試直接訪問子頁、前進後退、資源載入和移動端佈局。框架和編譯器應使用相容版本；當前官網鎖定 Jinge 4.2 系列。
+上線前測試直接訪問子頁、前進後退、資源載入和移動端佈局。框架和編譯器應使用相容版本；當前官網鎖定 Jinge 4.4 系列。

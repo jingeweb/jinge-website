@@ -16,6 +16,8 @@ const router = createRouter({
 });
 ```
 
+`renderInitialView` is optional and defaults to off. Enable it to make `RouterView` render the matched component synchronously on its first render. For experimental SSR, enable it on both the server and the hydrating client, and preload any asynchronous component required by the initial route.
+
 ## Router / RouterView
 
 `Router` provides context and `RouterView` renders the component matched at its current depth. An outlet in a parent layout renders the next level.

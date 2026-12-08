@@ -6,6 +6,7 @@ import { prefetchRoute } from '../routes';
 import { ui, toggleTheme } from '../state';
 import { Icon } from './icon';
 import { LanguageMenu } from './language-menu';
+import { SiteSearch } from './site-search';
 
 function isSection(path: string, section: string) {
   return stripLocale(path).startsWith(section);
@@ -60,6 +61,7 @@ export function Header() {
           ))}
         </nav>
         <div className="header-actions ml-auto flex items-center gap-4.25 max-[950px]:gap-3 max-[760px]:gap-2.75">
+          <SiteSearch />
           <LanguageMenu />
           <button
             className="icon-button theme-toggle inline-grid h-8 min-w-6.5 place-content-center bg-transparent p-0.5 text-[20px] text-muted hover:text-ink"

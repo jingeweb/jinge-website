@@ -14,7 +14,7 @@ TSX 是语法格式，不代表共享运行时。React 组件依赖 React 的渲
 
 ## 支持服务端渲染吗？
 
-已发布的 Jinge 4.3 面向浏览器 DOM。官网的 `experiment/ssr` 分支在构建时用 Node 渲染每个页面，浏览器随后接管已有 DOM。关闭 JavaScript 仍可阅读文档。此能力目前处于实验阶段。
+Jinge 4.4 支持实验性 SSR 与注水。官网用它在构建时为每个公开页面生成 HTML，关闭 JavaScript 也能阅读正文。适用范围和示例见[实验性 SSR 与静态站点生成](/guide/ssr/)。
 
 ## 为什么刷新路由页面会 404？
 

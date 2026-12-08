@@ -177,7 +177,7 @@ export function DocumentPage(props: { section: string }) {
           >
             {t('编辑此页')} <Icon name="open-in-new" className="text-[11px]" />
           </a>
-          <span>{t('基于 Jinge 4.2')}</span>
+          <span>{t('基于 Jinge {version}', { version: '4.4' })}</span>
         </div>
         <nav
           className="doc-pagination mt-6.75 grid grid-cols-[1fr_1fr] gap-3.75 max-[700px]:gap-2.5 [&_.next]:text-right [&_>_a]:flex [&_>_a]:flex-col [&_>_a]:gap-1.5 [&_>_a]:rounded-md [&_>_a]:border [&_>_a]:border-solid [&_>_a]:border-line [&_>_a]:bg-surface [&_>_a]:px-4.5 [&_>_a]:py-3.75 max-[700px]:[&_>_a]:p-3.25 [&_>_a:hover]:border-[#a5bb87] [&_small]:text-[10px] [&_small]:text-muted [&_strong]:text-[12px] [&_strong]:font-[550] max-[700px]:[&_strong]:text-[11px]"

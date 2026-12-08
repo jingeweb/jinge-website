@@ -36,3 +36,6 @@ minimumReleaseAgeExclude:
   - '@oxfmt/binding-win32-ia32-msvc@0.77.0'
   - '@oxfmt/binding-win32-x64-msvc@0.77.0'
   - oxfmt@0.77.0
+
+allowBuilds:
+  bun: true

@@ -141,7 +141,7 @@ function Shell() {
       main?.focus({ preventScroll: true });
       if (url.hash) {
         history.replaceState(history.state, '', location.pathname + location.search + url.hash);
-        document.getElementById(decodeURIComponent(url.hash.slice(1)))?.scrollIntoView();
+        restoreScroll(0);
       }
     });
   }

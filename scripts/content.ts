@@ -1,10 +1,14 @@
+import { jingeVitePlugin } from 'jinge-compiler';
 import { marked } from 'marked';
 import { mkdir, readdir, readFile, rm, writeFile, unlink } from 'node:fs/promises';
 import path from 'node:path';
 import { createHighlighter } from 'shiki';
+import { runnerImport } from 'vite';
 
-import { defaultLocale, locales, localizePath } from '../src/locale.ts';
-import { localizeSource } from './source-i18n.mjs';
+import type { Demo, Page, SourceFile } from '../src/data.ts';
+
+import { defaultLocale, isLocale, type Locale, locales, localizePath } from '../src/locale.ts';
+import { localizeSource } from './source-i18n.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
 process.chdir(root);
@@ -19,15 +23,15 @@ const highlighter = await createHighlighter({
   themes: ['github-light', 'github-dark'],
   langs: ['tsx', 'typescript', 'javascript', 'json', 'html', 'css', 'shell', 'markdown'],
 });
-const escape = (value) =>
+const escape = (value: string) =>
   String(value)
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
-const highlight = (code, lang = 'tsx') =>
+const highlight = (code: string, lang = 'tsx') =>
   highlighter.codeToHtml(code, {
-    lang: highlighter.getLoadedLanguages().includes(lang) ? lang : 'text',
+    lang: highlighter.getLoadedLanguages().find((id) => id === lang) ?? 'text',
     themes: { light: 'github-light', dark: 'github-dark' },
     defaultColor: false,
   });
@@ -36,11 +40,11 @@ const buildText = {
   copyCode: { 'zh-CN': '复制代码', en: 'Copy code', 'zh-TW': '複製程式碼' },
   anchor: { 'zh-CN': '链接到{0}', en: 'Link to {0}', 'zh-TW': '連結到{0}' },
 };
-const entries = [];
+const entries: string[] = [];
 await mkdir('src/generated/examples', { recursive: true });
 await mkdir('src/generated/locales', { recursive: true });
 
-async function walk(dir) {
+async function walk(dir: string): Promise<string[]> {
   const result = [];
   for (const item of await readdir(dir, { withFileTypes: true })) {
     if (dir === 'src' && item.name === 'generated') continue;
@@ -53,12 +57,12 @@ async function walk(dir) {
 for (const name of await readdir('src/generated/examples')) {
   if (name.endsWith('.json')) await unlink(`src/generated/examples/${name}`);
 }
-async function write(file, content) {
+async function write(file: string, content: string) {
   await mkdir(path.dirname(file), { recursive: true });
   await writeFile(file, content);
 }
 /** Rewrites the absolute links inside a document so they stay within their own locale. */
-function localizedLinks(html, locale) {
+function localizedLinks(html: string, locale: Locale) {
   return html.replace(
     /href="(\/[^"]*)"/g,
     (_, target) => `href="${escape(localizePath(target, locale))}"`,
@@ -80,6 +84,7 @@ const order = [
   'watch',
   'advanced',
   'i18n',
+  'ssr',
   'deployment',
   'faq',
   'runtime',
@@ -88,11 +93,15 @@ const order = [
   'nested',
   'state',
 ];
-const pages = [];
+const pages: (Page & { html: string })[] = [];
 for (const file of await walk('content')) {
   if (!file.endsWith('.md')) continue;
   const parts = file.slice('content/'.length).replace(/\.md$/, '').split('/');
-  const locale = locales.includes(parts[0]) ? parts.shift() : defaultLocale;
+  let locale: Locale = defaultLocale;
+  if (isLocale(parts[0])) {
+    locale = parts[0];
+    parts.shift();
+  }
   const id = parts.join('/');
   const source = await readFile(file, 'utf8');
   const [, frontmatter, body] = source.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/) ?? [];
@@ -102,9 +111,9 @@ for (const file of await walk('content')) {
       const at = line.indexOf(':');
       return [line.slice(0, at), line.slice(at + 1).trim()];
     }),
-  );
-  const toc = [];
-  const ids = new Map();
+  ) as Pick<Page, 'title' | 'description' | 'group'>;
+  const toc: Page['toc'] = [];
+  const ids = new Map<string, number>();
   const renderer = new marked.Renderer();
   renderer.heading = function (token) {
     const text = token.text.replace(/`/g, '');
@@ -146,7 +155,7 @@ pages.sort(
     a.id.split('/')[0].localeCompare(b.id.split('/')[0]) ||
     order.indexOf(a.id.split('/')[1]) - order.indexOf(b.id.split('/')[1]),
 );
-const anchorMap = {};
+const anchorMap: Record<string, Record<string, string[]>> = {};
 for (const id of new Set(pages.map((page) => page.id))) {
   const translations = pages.filter((page) => page.id === id);
   if (
@@ -165,7 +174,9 @@ await write(
 );
 await write('src/generated/pages.all.json', JSON.stringify(pages));
 
-const demos = JSON.parse(await readFile('demos/manifest.json', 'utf8'));
+type DemoManifestEntry = Omit<Demo, 'title' | 'desc' | 'category'> &
+  Record<'title' | 'desc' | 'category', Record<Locale, string>>;
+const demos: DemoManifestEntry[] = JSON.parse(await readFile('demos/manifest.json', 'utf8'));
 demos.push({
   id: 'router-navigation',
   title: { 'zh-CN': '路由导航', en: 'Router navigation', 'zh-TW': '路由導航' },
@@ -200,8 +211,7 @@ for (const locale of locales) {
     `src/generated/locales/${locale}.json`,
     JSON.stringify({
       pages: localizedPages.map((page) => {
-        const meta = { ...page };
-        delete meta.html;
+        const { html: _html, ...meta } = page;
         return meta;
       }),
       demos: localizedDemos,
@@ -210,7 +220,7 @@ for (const locale of locales) {
   if (locale === defaultLocale)
     await write('src/generated/demos.json', JSON.stringify(localizedDemos));
   for (const demo of localizedDemos) {
-    const files = [];
+    const files: SourceFile[] = [];
     const base = `demos/${demo.id}`;
     const generated = `src/generated/demo-sources/${locale}/${demo.id}`;
     for (const file of await walk(base)) {
@@ -252,13 +262,22 @@ for (const locale of locales) {
         a.name.localeCompare(b.name),
     );
     await write(`src/generated/examples/${locale}/${demo.id}.json`, JSON.stringify(files));
-    const main =
+    let entry =
       files.find((file) => /^src\/(?:index|main)\.ts$/.test(file.name))?.name ?? 'src/app.tsx';
+    let body = '<div id="app"></div>';
+    if (demo.id === 'ssr') {
+      const { module } = await runnerImport<{ renderCounter(): string }>(
+        path.resolve(generated, 'src/server.ts'),
+        { plugins: [jingeVitePlugin()], server: { hmr: false } },
+      );
+      body = `<p style="color:#616161">${escape(demo.desc)}</p>${module.renderCounter()}`;
+      entry = 'src/client.ts';
+    }
     const url = localizePath(`/preview/${demo.id}/`, locale);
     const file = `${url.slice(1)}index.html`;
     await write(
       `site/${file}`,
-      `<!doctype html><html lang="${locale}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(demo.title)} · Jinge</title><link rel="icon" href="/favicon.svg"><meta name="robots" content="noindex"><style>body{font:14px/1.7 system-ui,sans-serif;padding:20px;color:#26372e;background:#fff}button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #39794f;outline-offset:3px}</style></head><body><div id="app"></div><script type="module" src="/${generated}/${main}"></script></body></html>`,
+      `<!doctype html><html lang="${locale}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(demo.title)} · Jinge</title><link rel="icon" href="/favicon.svg"><meta name="robots" content="noindex"><style>body{font:14px/1.7 system-ui,sans-serif;padding:20px;color:#26372e;background:#fff}button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #39794f;outline-offset:3px}</style></head><body>${body}<script type="module" src="/${generated}/${entry}"></script></body></html>`,
     );
     entries.push(file);
   }
@@ -268,12 +287,7 @@ await write(
   'site/index.html',
   `<!doctype html><html lang="${defaultLocale}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jinge</title><meta name="description" content=""><meta name="theme-color" content="#f6f7f2"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><script>try{const t=localStorage.getItem('jinge-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{}</script><link rel="stylesheet" href="/src/style.css"></head><body><div id="app"></div><script type="module" src="/src/entry-client.ts"></script></body></html>`,
 );
-// GitHub Pages answers missing paths with this file; the client restores the real URL from the query.
-await write(
-  'site/404.html',
-  `<!doctype html><html><head><meta charset="utf-8"><title>Jinge</title><script>location.replace('/?__git_pages_redirect='+encodeURIComponent(location.pathname+location.search+location.hash))</script></head><body></body></html>`,
-);
-entries.unshift('index.html', '404.html');
+entries.unshift('index.html');
 await write('src/generated/entries.json', JSON.stringify(entries));
 highlighter.dispose();
 console.log(

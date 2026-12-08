@@ -5,7 +5,7 @@
 @source './components';
 @source './pages';
 @source './main.tsx';
-@source '../scripts/content.mjs';
+@source '../scripts/content.ts';
 
 @plugin '@iconify/tailwind4';
 

@@ -1,7 +1,9 @@
 import ts from '@typescript/typescript6';
 import { readFile } from 'node:fs/promises';
 
-import { parseCsv } from './csv.mjs';
+import type { Locale } from '../src/locale.ts';
+
+import { parseCsv } from './csv.ts';
 
 /** Display text inside `demos/**`: translated here, so it is not part of the runtime i18n CSV. */
 const [demoHeader, ...demoRows] = parseCsv(
@@ -10,8 +12,8 @@ const [demoHeader, ...demoRows] = parseCsv(
 const sourceColumn = demoHeader.indexOf('source');
 const twColumn = demoHeader.indexOf('zh-TW');
 const enColumn = demoHeader.indexOf('en');
-const traditional = {};
-const english = {};
+const traditional: Record<string, string> = {};
+const english: Record<string, string> = {};
 for (const row of demoRows) {
   const source = row[sourceColumn];
   if (!source) continue;
@@ -19,7 +21,7 @@ for (const row of demoRows) {
   english[source] = row[enColumn];
 }
 
-export function translate(value, locale) {
+export function translate(value: string, locale: Locale) {
   if (locale === 'zh-CN' || !/\p{Script=Han}/u.test(value)) return value;
   const table = locale === 'zh-TW' ? traditional : english;
   if (!Object.hasOwn(table, value))
@@ -27,7 +29,7 @@ export function translate(value, locale) {
   return table[value];
 }
 
-export function localizeSource(source, file, locale) {
+export function localizeSource(source: string, file: string, locale: Locale) {
   if (locale === 'zh-CN') return source;
   const tree = ts.createSourceFile(
     file,
@@ -36,8 +38,8 @@ export function localizeSource(source, file, locale) {
     true,
     file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
   );
-  const edits = [];
-  function visit(node) {
+  const edits: { start: number; end: number; value: string }[] = [];
+  function visit(node: ts.Node) {
     if (ts.isJsxText(node)) {
       const raw = node.getText(tree);
       const key = raw.replace(/\s+/g, ' ').trim();

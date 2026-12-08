@@ -5,7 +5,7 @@
 ## `translate.csv` —— 界面文案
 
 - **管什么**：源码里所有 `t('…')` 调用，即页面、组件、按钮、提示等运行时文案。
-- **谁生成**：`scripts/intl.mjs` 跑 `intl-extract` 自动维护。新增 `t()` 会自动追加一行，翻译列留空。
+- **谁生成**：`scripts/intl.ts` 跑 `intl-extract` 自动维护。新增 `t()` 会自动追加一行，翻译列留空。
 - **列**：`id,file,orig,zh-CN,zh-TW,en`。`id` 是编译器对默认文本算出的 6 位 hash，**不要手改**；改文案会导致 hash 变化。
 - **怎么用**：构建时校验三种语言都不为空，缺了直接失败；通过后由 `intl-compile` 生成 `intl/<locale>.tsx`，运行时由 `intlInit` 的 `dictLoader` 按需加载。
 - **改翻译**：直接填对应列，不需要改代码。
@@ -13,7 +13,7 @@
 ## `demos.csv` —— 示例源码里的展示文本
 
 - **管什么**：`demos/**` 源码中出现的展示文本（JSX 文本节点、字符串字面量、字典值），例如示例里的按钮文案、列表项、说明句。
-- **为什么单独放**：这些不是 `t()` 调用，`intl-extract` 扫不到；它们在构建时由 `scripts/source-i18n.mjs` 的 `localizeSource()` 套用，生成各语言的示例源码副本供 `/examples/<id>/` 展示。
+- **为什么单独放**：这些不是 `t()` 调用，`intl-extract` 扫不到；它们在构建时由 `scripts/source-i18n.ts` 的 `localizeSource()` 套用，生成各语言的示例源码副本供 `/examples/<id>/` 展示。
 - **列**：`source,zh-TW,en`。`source` 是中文原文，也是查找键；**不要改它**，改了等于改键。
 - **怎么用**：`translate()` 查不到会抛错，不会静默回退。
 - **改翻译**：填 `zh-TW` / `en` 两列即可。繁中已不再走 OpenCC，与英文一样是人工译文。

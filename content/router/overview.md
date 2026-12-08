@@ -51,6 +51,8 @@ function App() {
 
 History 模式使用正常路径，但需要静态入口或服务器回退；hash 模式无需处理服务器子路由。查看[构建与部署](/guide/deployment/)。
 
+预渲染带有 `RouterView` 的页面时，在两端的 `createRouter` 中设置 `renderInitialView: true`。见[实验性 SSR 指南](/guide/ssr/)。
+
 ## 试一试
 
 [路由交互演示](/examples/router-navigation/)提供用户参数、query、嵌套布局和历史前进后退。地址栏只影响预览内部，便于观察页面切换。

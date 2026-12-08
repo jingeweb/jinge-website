@@ -1,7 +1,7 @@
 /** Minimal RFC-4180 reader/writer, enough for the translation tables. */
-export function parseCsv(text) {
-  const rows = [];
-  let row = [];
+export function parseCsv(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
   let field = '';
   let quoted = false;
   const endField = () => {
@@ -30,6 +30,7 @@ export function parseCsv(text) {
   return rows;
 }
 
-const cell = (value) => (/[",\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value);
+const cell = (value: string) => (/[",\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value);
 
-export const writeCsv = (rows) => `${rows.map((row) => row.map(cell).join(',')).join('\n')}\n`;
+export const writeCsv = (rows: string[][]) =>
+  `${rows.map((row) => row.map(cell).join(',')).join('\n')}\n`;
