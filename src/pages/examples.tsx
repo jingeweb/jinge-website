@@ -12,6 +12,11 @@ const sourceModules = import.meta.glob<SourceFile[]>('../generated/examples/**/*
   import: 'default',
 });
 
+let prepared: { key: string; files: SourceFile[] } | undefined;
+export async function prepareExample(key: string) {
+  prepared = { key, files: await sourceModules[key]() };
+}
+
 function ExamplesPage() {
   setMeta(t('交互示例'), t('从第一个组件到完整应用，用真实交互和源码认识 Jinge。'));
   const state = vm({ category: t('全部'), query: '', items: [...store.demos] });
@@ -180,9 +185,10 @@ function ExampleDetail() {
     state.frame = href(`/preview/${demo.id}/`);
     setMeta(demo.title, demo.desc);
     try {
-      const loader = sourceModules[`../generated/examples/${currentLocale()}/${demo.id}.json`];
+      const key = `../generated/examples/${currentLocale()}/${demo.id}.json`;
+      const loader = sourceModules[key];
       if (!loader) throw new Error(t('示例源码尚未生成'));
-      const files = await loader();
+      const files = prepared?.key === key ? prepared.files : await loader();
       if (ticket !== generation) return;
       state.files = files;
       select(files[0]?.name ?? '');

@@ -22,11 +22,16 @@ if (!(locales as readonly string[]).includes(segment)) {
   }
   const preferred: Locale = selectStartupLocale(stored, navigator.language);
   const rest = location.pathname.slice(segment.length + 1) || '/';
-  history.replaceState(
-    history.state,
-    '',
-    `/${preferred}${rest.startsWith('/') ? rest : `/${rest}`}${location.search}${location.hash}`,
-  );
+  const target = `/${preferred}${rest.startsWith('/') ? rest : `/${rest}`}${location.search}${location.hash}`;
+  const root = document.getElementById('app');
+  if (
+    !restored &&
+    location.pathname === '/' &&
+    root?.dataset.jgPath &&
+    preferred !== document.documentElement.lang
+  ) {
+    location.replace(target);
+  } else history.replaceState(history.state, '', target);
 }
 
 // Directory URLs keep their trailing slash; real files must not gain one.

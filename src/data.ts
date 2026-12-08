@@ -76,6 +76,17 @@ const docs = import.meta.glob<{ html: string }>('./generated/docs/**/*.json', {
 });
 export const loadDocHtml = (target: Locale, id: string) =>
   docs[`./generated/docs/${target}/${id}.json`]();
+let initialDoc: { locale: Locale; id: string; html: string } | undefined;
+export async function prepareDocument(locale: Locale, id: string, existing?: HTMLElement) {
+  initialDoc = {
+    locale,
+    id,
+    html: existing ? existing.innerHTML : (await loadDocHtml(locale, id)).html,
+  };
+}
+export function initialDocHtml(locale: Locale, id: string) {
+  return initialDoc?.locale === locale && initialDoc.id === id ? initialDoc.html : undefined;
+}
 export const findPage = (section: string, slug: string) =>
   store.pages.find((page) => page.id === `${section}/${slug}`);
 export function setMeta(title: string, description: string) {

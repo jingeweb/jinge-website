@@ -1,9 +1,9 @@
-import { Dynamic, type FC, bootstrap, onMount, onUnmount, t, watch } from 'jinge';
+import { Dynamic, type FC, onMount, onUnmount, t, watch } from 'jinge';
 import { Router, RouterView, createRouter, useNavigate, useParams } from 'jinge-router';
 
 import { Footer, Header } from './components/header';
 import { PagePending } from './components/pending';
-import { currentLocale, href, intlReady, language, languagePath } from './i18n';
+import { currentLocale, href, language, languagePath } from './i18n';
 import { detectLocale, isLocale, localizePath, stripLocale } from './locale';
 import { Home } from './pages/home';
 import { normalizePath, withTrailingSlash } from './path';
@@ -25,27 +25,29 @@ import { activateLocale, restoreScroll } from './switch-locale';
 
 // The locale is a route segment, not the router base: that keeps navigation between languages
 // inside one router instance, so back/forward and in-place switching never reload the document.
-const router = createRouter({
-  baseHref: import.meta.env.BASE_URL,
-  routes: [
-    { path: '/', redirectTo: `/${language.current}/` },
-    {
-      path: '/:locale',
-      component: LocaleLayout,
-      children: [
-        { component: Home },
-        { path: '/guide/:slug', component: GuideRoute },
-        { path: '/api/:slug', component: ApiRoute },
-        { path: '/router/:slug', component: RouterRoute },
-        { path: '/examples', component: Examples },
-        { path: '/examples/:slug', component: ExampleRoute },
-        { path: '/ecosystem', component: Ecosystem },
-        { path: '/*', component: NotFound },
-      ],
-    },
-    { path: '/*', component: MissingLocale },
-  ],
-});
+const makeRouter = () =>
+  createRouter({
+    renderInitialView: true,
+    baseHref: import.meta.env.BASE_URL,
+    routes: [
+      { path: '/', redirectTo: `/${language.current}/` },
+      {
+        path: '/:locale',
+        component: LocaleLayout,
+        children: [
+          { component: Home },
+          { path: '/guide/:slug', component: GuideRoute },
+          { path: '/api/:slug', component: ApiRoute },
+          { path: '/router/:slug', component: RouterRoute },
+          { path: '/examples', component: Examples },
+          { path: '/examples/:slug', component: ExampleRoute },
+          { path: '/ecosystem', component: Ecosystem },
+          { path: '/*', component: NotFound },
+        ],
+      },
+      { path: '/*', component: MissingLocale },
+    ],
+  });
 
 /**
  * One wrapper per locale for the routed content only. Header and footer stay mounted while the
@@ -189,13 +191,11 @@ function Shell() {
   );
 }
 
-function App() {
+export function App() {
+  const router = makeRouter();
   return (
     <Router router={router}>
       <RouterView />
     </Router>
   );
 }
-// Boot the whole application only after the dictionary is ready: every string in the first render
-// is then already correct, so the page never flashes the fallback language.
-void intlReady.then(() => bootstrap(App, document.getElementById('app')!));

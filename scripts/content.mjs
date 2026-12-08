@@ -263,10 +263,10 @@ for (const locale of locales) {
     entries.push(file);
   }
 }
-// Single-page entry: every route is resolved on the client, so GitHub Pages only needs this file.
+// Vite bundles this shell once. The prerender step fills it for each published route.
 await write(
   'site/index.html',
-  `<!doctype html><html lang="${defaultLocale}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jinge</title><meta name="theme-color" content="#f6f7f2"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><script>try{const t=localStorage.getItem('jinge-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{}</script><link rel="stylesheet" href="/src/style.css"></head><body><div id="app"></div><script type="module" src="/src/main.tsx"></script></body></html>`,
+  `<!doctype html><html lang="${defaultLocale}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jinge</title><meta name="description" content=""><meta name="theme-color" content="#f6f7f2"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><script>try{const t=localStorage.getItem('jinge-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{}</script><link rel="stylesheet" href="/src/style.css"></head><body><div id="app"></div><script type="module" src="/src/entry-client.ts"></script></body></html>`,
 );
 // GitHub Pages answers missing paths with this file; the client restores the real URL from the query.
 await write(

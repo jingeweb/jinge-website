@@ -4,7 +4,15 @@ import { useParams } from 'jinge-router';
 import { Html } from '../components/html';
 import { Icon } from '../components/icon';
 import { PagePending } from '../components/pending';
-import { ensureLoaded, findPage, loadDocHtml, setMeta, store, type Page } from '../data';
+import {
+  ensureLoaded,
+  findPage,
+  initialDocHtml,
+  loadDocHtml,
+  setMeta,
+  store,
+  type Page,
+} from '../data';
 import { currentLocale, href } from '../i18n';
 
 /** Raw HTML body: kept out of `t()` so the i18n extractor does not treat it as rich text. */
@@ -42,8 +50,9 @@ export function DocumentPage(props: { section: string }) {
   function update() {
     const page = findPage(props.section, params.slug);
     state.page = page ?? missingPage();
-    state.html = page ? '' : missingHtml;
-    if (page)
+    const initialHtml = page && initialDocHtml(currentLocale(), page.id);
+    state.html = page ? (initialHtml ?? '') : missingHtml;
+    if (page && initialHtml === undefined)
       void loadDocHtml(currentLocale(), page.id).then((data) => {
         if (state.page.id === page.id) state.html = data.html;
       });

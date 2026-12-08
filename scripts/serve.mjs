@@ -30,7 +30,7 @@ const server = createServer(async (request, response) => {
   }
 });
 server.listen(port, '127.0.0.1', () =>
-  console.log(`Static Pages preview: http://127.0.0.1:${port}`),
+  console.log(`Static Pages preview: http://127.0.0.1:${server.address().port}`),
 );
 for (const signal of ['SIGINT', 'SIGTERM'])
   process.on(signal, () => server.close(() => process.exit(0)));

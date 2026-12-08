@@ -1,22 +1,28 @@
 import tailwindcss from '@tailwindcss/vite';
-import { jingeVitePlugin } from 'jinge-compiler';
+import { loadCompiler } from 'jinge-compiler';
 import { execFile } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { defineConfig } from 'vite';
 
-// `site/` is throwaway build input: the generated SPA entry plus one real HTML file per example
-// preview. Every other route is resolved by the client.
+import { jingeVitePlugin } from '../jinge-compiler/ts/vite-plugin.ts';
+
+// Vite bundles the shared page shell and iframe entries before the Node prerender pass.
 const root = resolve('site');
 const entries = JSON.parse(readFileSync('src/generated/entries.json', 'utf8')) as string[];
 const run = promisify(execFile);
 let refresh = Promise.resolve();
-const entryModules = ['main.tsx', 'i18n.ts', 'locale.ts', 'data.ts', 'state.ts'].map((file) =>
-  resolve('src', file),
-);
+const entryModules = [
+  'entry-client.ts',
+  'main.tsx',
+  'i18n.ts',
+  'locale.ts',
+  'data.ts',
+  'state.ts',
+].map((file) => resolve('src', file));
 
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   root,
   base: '/',
   publicDir: resolve('public'),
@@ -41,8 +47,15 @@ export default defineConfig({
     },
   },
   plugins: [
-    tailwindcss(),
-    jingeVitePlugin({ intl: { dropDefaultText: false } }),
+    ...(!isSsrBuild ? [tailwindcss()] : []),
+    jingeVitePlugin({
+      compiler: loadCompiler({}),
+      sourceEntries: {
+        jinge: resolve('../jinge/src/index.ts'),
+        'jinge-router': resolve('../jinge-router/src/index.ts'),
+      },
+      intl: { dropDefaultText: false },
+    }),
     {
       name: 'jinge:content-refresh',
       configureServer(server) {
@@ -79,9 +92,11 @@ export default defineConfig({
   ],
   build: {
     target: 'esnext',
-    outDir: 'dist',
+    outDir: isSsrBuild ? 'server' : 'dist',
     rollupOptions: {
-      input: entries.map((entry) => resolve(root, entry)),
+      input: isSsrBuild
+        ? resolve('src/entry-server.ts')
+        : entries.map((entry) => resolve(root, entry)),
     },
   },
-});
+}));

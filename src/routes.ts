@@ -1,4 +1,4 @@
-import { lazy } from 'jinge';
+import { lazy, renderFunctionComponent, type FC } from 'jinge';
 
 import { PagePending } from './components/pending';
 
@@ -9,13 +9,23 @@ export const loadEcosystem = () => import('./pages/ecosystem');
 
 const loading = { 'slot:loading': PagePending };
 
-export const GuideRoute = lazy(() => loadDocument().then((mod) => mod.GuideRoute), loading);
-export const ApiRoute = lazy(() => loadDocument().then((mod) => mod.ApiRoute), loading);
-export const RouterRoute = lazy(() => loadDocument().then((mod) => mod.RouterRoute), loading);
-export const NotFound = lazy(() => loadDocument().then((mod) => mod.NotFound), loading);
-export const Examples = lazy(() => loadExamples().then((mod) => mod.Examples), loading);
-export const ExampleRoute = lazy(() => loadExamples().then((mod) => mod.ExampleRoute), loading);
-export const Ecosystem = lazy(() => loadEcosystem().then((mod) => mod.Ecosystem), loading);
+// A prepared first route renders synchronously on both sides of hydration. Later routes
+// still use the regular Lazy lifecycle until their chunk has been loaded.
+function route(loader: () => Promise<FC>) {
+  let resolved: FC | undefined;
+  const load = async () => (resolved = await loader());
+  const fallback = lazy(load, loading);
+  const component: FC = (props, host) => renderFunctionComponent(host, resolved ?? fallback, props);
+  return Object.assign(component, { preload: load });
+}
+
+export const GuideRoute = route(() => loadDocument().then((mod) => mod.GuideRoute));
+export const ApiRoute = route(() => loadDocument().then((mod) => mod.ApiRoute));
+export const RouterRoute = route(() => loadDocument().then((mod) => mod.RouterRoute));
+export const NotFound = route(() => loadDocument().then((mod) => mod.NotFound));
+export const Examples = route(() => loadExamples().then((mod) => mod.Examples));
+export const ExampleRoute = route(() => loadExamples().then((mod) => mod.ExampleRoute));
+export const Ecosystem = route(() => loadEcosystem().then((mod) => mod.Ecosystem));
 
 /** Warms the chunk a navigation target needs, so the switch has nothing left to fetch. */
 export const prefetchRoute = (section: string) => {

@@ -1,12 +1,14 @@
 # Jinge 官网
 
-使用 Jinge 4.2、jinge-router 和 Rust 编译器构建的官方网站，目标域名为 **https://jinge.embjs.com**，通过 GitHub Pages 部署。
+使用 Jinge 4.3、jinge-router 和 Rust 编译器构建的官方网站，目标域名为 **https://jinge.embjs.com**，通过 GitHub Pages 部署。
 
 包含简中、繁中、英语三个完整版本：每种语言有产品首页、23 篇指南/API/路由文档、19 个可运行示例与源码查看，支持不刷新页面的语言切换、明暗主题和移动端布局。Playground 的 Rspack / WASM 前置工作记录在 [TODO.md](TODO.md)。
 
 ## 开发
 
 使用 Node.js 26、pnpm 12.16.1。依赖已从 npm 官方 registry 核对最新稳定版本，并由 lockfile 固定。
+
+在同一父目录检出本仓库和 `jinge`、`jinge-router`、`jinge-compiler` 的 `experiment/ssr` 分支。官网直接编译本地运行时、路由和 Vite 插件源码，Rust binding 使用官网依赖锁定的版本。
 
 ```sh
 pnpm install --frozen-lockfile
@@ -18,7 +20,8 @@ pnpm dev
 ```sh
 pnpm lint       # 内容生成、TypeScript、Oxlint 类型感知检查、Oxfmt
 pnpm format     # 格式化
-pnpm build      # 单页入口构建与产物检查
+pnpm build      # 构建客户端与 Node 服务端包，预渲染并校验各语言页面
+pnpm test:ssr   # 用本机 Chrome 验证已有 DOM、交互与客户端导航
 pnpm preview    # Vite 预览构建产物
 pnpm serve      # 模拟 GitHub Pages 的静态预览（含 404 回退）
 ```
@@ -48,13 +51,15 @@ Tailwind 的扫描范围明确限定在官网组件、页面、入口和内容�
 - `scripts/content.mjs`：编译 Markdown、Shiki 高亮、示例源码和示例预览入口。
 - `scripts/source-i18n.mjs`：校验文案完整性、生成繁中文案，并用 TypeScript AST 翻译示例的显示文本，保留标识符、导入与响应式绑定。
 - `scripts/intl.mjs`：跑 `intl-extract` → 填充翻译列 → `intl-compile`，产出 `intl/<locale>.tsx` 字典。
-- `scripts/verify-build.mjs`：检查单页入口、404 回退、示例预览与文档数据。
+- `scripts/verify-build.mjs`：检查预渲染正文、语言、404 回退与示例预览。
 - `scripts/serve.mjs`：模拟 Pages 的静态服务器：只按真实文件查找，未知路径返回 `404.html`，用于本地验证 SPA 回退。
 - `public/`：CNAME、favicon、robots。
 
 `src/generated/`、`intl/`、`site/` 都是生成目录，已被 gitignore，不应手动编辑或提交。`site/` 是 Vite 的 `root`，只放两样东西：单页入口 `site/index.html`（外加 `site/404.html` 回退页）和每个示例预览的真实 HTML（`site/<locale>/preview/<id>/index.html`，被 iframe 直接加载）。`site/dist/` 是最终发布产物。新增文档后运行 `pnpm content`；开发服务会在内容变化后重新生成并刷新。
 
-站点是**纯单页应用**：文档、首页、示例列表都由客户端路由渲染，仓库里没有每路由的静态 HTML。GitHub Pages 无法配置 rewrite，所以访问任意深链时由 `404.html` 把原路径交给入口页还原（`?__git_pages_redirect=`），HTTP 状态码是 404 —— 这是当前部署方式的取舍，换成支持 rewrite 的服务器即可去掉这一步。
+生产构建按 URL 准备词典、路由组件与首屏数据，再在 Node 中渲染 HTML。每种语言使用独立的 worker 和 jsdom 环境。首页、文档、生态、示例目录和示例详情在 `site/dist/<locale>/…/index.html` 均可直接访问。客户端使用 HTML 中的节点顺序表恢复事件和响应式绑定，文档正文直接复用。未知路径仍走 Pages 的 404 回退。
+
+实验渲染器要求同步组件渲染和可重现的首屏结构，两端使用同一份组件代码。流式输出、Portal 和同一进程中并发请求的状态隔离仍需单独实现。
 
 ## 多语言
 
@@ -64,7 +69,7 @@ Tailwind 的扫描范围明确限定在官网组件、页面、入口和内容�
 | 繁體中文         | `/zh-TW/`、`/zh-TW/guide/quick-start/` |
 | English          | `/en/`、`/en/guide/quick-start/`       |
 
-三种语言都有前缀。`/` 不是内容页：入口在渲染前把「本地偏好 → `navigator.language` → 简体中文」算出的语言写回 URL（`replaceState`，不产生跳转）。首段不是已知语言时整段被丢弃，不会落进 404。
+三种语言都有前缀。`/` 提供默认语言的预渲染首页。启用 JavaScript 后，入口优先使用已存偏好，其次使用浏览器语言。如果选中其他语言，会打开对应的静态首页。
 
 页头的语言选择器在切换时保留当前页面、滚动位置与 query，并按章节顺序映射到对应语言的锚点；切换在客户端完成，不重新加载页面。**只有手动切换才会写入 `localStorage`（键 `jinge-locale`）**；自动判断只读取、不写入。显式带前缀的 URL 永远优先。
 

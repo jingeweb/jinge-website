@@ -1,18 +1,14 @@
-import { onMount, ref, watch } from 'jinge';
+import { isHydrating, watch } from 'jinge';
 
-import { href } from '../i18n';
-
-/** HTML comes exclusively from our build-time Markdown and syntax highlighter. */
+/** The content pipeline localizes links and supplies trusted highlighted HTML. */
 export function Html(props: { html: string; className?: string }) {
-  const element = ref<HTMLDivElement>();
-  const update = () => {
-    if (!element.value) return;
-    element.value.innerHTML = props.html;
-    for (const link of element.value.querySelectorAll<HTMLAnchorElement>('a[href^="/"]')) {
-      link.setAttribute('href', href(link.getAttribute('href')!));
-    }
-  };
-  onMount(update);
-  watch(props, 'html', update);
-  return <div ref={element} className={props.className ?? ''} />;
+  let element: HTMLDivElement | undefined;
+  function attach(node?: HTMLDivElement) {
+    element = node;
+    if (node && !isHydrating()) node.innerHTML = props.html;
+  }
+  watch(props, 'html', () => {
+    if (element) element.innerHTML = props.html;
+  });
+  return <div ref={attach} data-jg-opaque="" className={props.className ?? ''} />;
 }
